@@ -34,6 +34,8 @@ const (
 
 	// The API has no credentials to protect, so every website may call it.
 	corsAnyOrigin = "*"
+
+	docsPath = "/swagger/index.html"
 )
 
 //go:embed llms.txt
@@ -61,6 +63,7 @@ func New(cfg config.Config) (*fiber.App, error) {
 		withRequestTimeout,
 	)
 
+	server.Get("/", home)
 	server.Get("/health", health(cfg.AppName))
 	server.Get("/llms.txt", llms)
 	swaggerHTTP.Register(server)
@@ -84,6 +87,19 @@ func New(cfg config.Config) (*fiber.App, error) {
 	fastingHandler.Register(server.Group("/api/:language/fasting"))
 
 	return server, nil
+}
+
+// home godoc
+// @Summary Open the documentation
+// @Description Redirects to the interactive API documentation.
+// @Tags Documentation
+// @Success 302 "Redirect to the Swagger UI"
+// @Header 302 {string} Location "/swagger/index.html"
+// @Router / [get]
+func home(c *fiber.Ctx) error {
+	c.Set(fiber.HeaderCacheControl, cacheOneHour)
+
+	return c.Redirect(docsPath, fiber.StatusFound)
 }
 
 // health godoc

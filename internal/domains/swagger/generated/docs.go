@@ -15,6 +15,26 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/": {
+            "get": {
+                "description": "Redirects to the interactive API documentation.",
+                "tags": [
+                    "Documentation"
+                ],
+                "summary": "Open the documentation",
+                "responses": {
+                    "302": {
+                        "description": "Redirect to the Swagger UI",
+                        "headers": {
+                            "Location": {
+                                "type": "string",
+                                "description": "/swagger/index.html"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/{language}/fasting/calendars": {
             "get": {
                 "description": "Returns each selectable calendar with its full coverage, publications, Sidang Isbat decisions, status, and caveat. The default calendar answers requests that omit calendar.",

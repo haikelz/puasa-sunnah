@@ -15,6 +15,7 @@ its URLs, so breaking changes are listed here and in each release.
 - `calendar_source.isbat_decisions` lists Kemenag Sidang Isbat decisions for the months a response covers, with the PDF's planned start and the decided start. A decision replaces the planned month start. The 1447 H decisions for Ramadan, Syawal, and Zulhijah are recorded; all three matched the 2026 PDF.
 - `GET /llms.txt` serves a plain-text brief for AI tools: usage rules, conventions, and endpoints. The README has a longer prompt to paste into a coding agent.
 - Websites on any domain can call the API from the browser: every response allows cross-origin requests, and preflight requests return `204`.
+- `GET /` redirects to the Swagger UI instead of returning `404`.
 
 ### Changed
 

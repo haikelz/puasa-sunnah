@@ -618,6 +618,7 @@ func TestAPI(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, path := range []string{
+			"/",
 			"/health",
 			"/llms.txt",
 			"/api/{language}/fasting/rules",
@@ -629,6 +630,26 @@ func TestAPI(t *testing.T) {
 			if _, ok := specification.Paths[path]; !ok {
 				t.Errorf("Swagger specification does not contain %s", path)
 			}
+		}
+	})
+
+	t.Run("homepage redirects to the documentation", func(t *testing.T) {
+		request, err := http.NewRequest(http.MethodGet, "/", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		response, err := server.Test(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = response.Body.Close()
+
+		if response.StatusCode != http.StatusFound {
+			t.Errorf("status = %d, want %d", response.StatusCode, http.StatusFound)
+		}
+		if location := response.Header.Get("Location"); location != "/swagger/index.html" {
+			t.Errorf("Location = %q, want the Swagger UI", location)
 		}
 	})
 

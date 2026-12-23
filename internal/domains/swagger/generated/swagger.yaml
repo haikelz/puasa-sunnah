@@ -409,6 +409,19 @@ info:
   title: Puasa Sunnah API
   version: "1.0"
 paths:
+  /:
+    get:
+      description: Redirects to the interactive API documentation.
+      responses:
+        "302":
+          description: Redirect to the Swagger UI
+          headers:
+            Location:
+              description: /swagger/index.html
+              type: string
+      summary: Open the documentation
+      tags:
+      - Documentation
   /api/{language}/fasting/calendars:
     get:
       description: Returns each selectable calendar with its full coverage, publications,
