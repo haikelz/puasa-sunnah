@@ -85,12 +85,12 @@ jobs:
   vulncheck:
     runs-on: ubuntu-latest
     steps:
-      # Match the Dockerfile's golang:1.26 image so the scan covers the
+      # Match the Dockerfile's golang:1.27 image so the scan covers the
       # standard library that ships; go.mod only states the minimum.
       - name: Check vulnerabilities
         uses: golang/govulncheck-action@v1
         with:
-          go-version-input: "1.26"
+          go-version-input: "1.27"
 
   docker:
     needs:
