@@ -51,7 +51,7 @@ jobs:
           - [ ] Download the PDF (Elipski asks for visitor details; a regional kemenag.go.id copy also works) and record its SHA-256.
           - [ ] Add \`$data/$next.json\` with every month start, including the month already in progress on 1 January.
           - [ ] Add boundary tests for the year's transitions, Ramadan, Syawal, and Zulhijah.
-          - [ ] Run \`go test ./...\` and update README coverage dates.
+          - [ ] Run \`go test ./...\` and update the coverage dates in README.md and docs/RULES.md.
           - [ ] Sidang Isbat can still move Ramadan, Syawal, and Zulhijah; record any later decision in a follow-up PR."
           elif [ "$days_left" -le 60 ]; then
             open_issue "Kemenag calendar $next not yet published" "No Kalender Hijriah Indonesia $next appears on Elipski yet, and the \`calendar=id\` data ends $coverage_end ($days_left days from now). After that date, schedules return 422 unless callers pick \`calendar=umm-al-qura\`.
