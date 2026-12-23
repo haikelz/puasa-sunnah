@@ -13,11 +13,16 @@ its URLs, so breaking changes are listed here and in each release.
 - Six Syawal `progress` gains `eligible_days_left`, the Syawal days from that date to the month's end.
 - `GET /api/{language}/fasting/calendars` lists each calendar with its full coverage, publications, Sidang Isbat decisions, and caveat, so clients can warn before a date falls outside coverage.
 - `calendar_source.isbat_decisions` lists Kemenag Sidang Isbat decisions for the months a response covers, with the PDF's planned start and the decided start. A decision replaces the planned month start. The 1447 H decisions for Ramadan, Syawal, and Zulhijah are recorded; all three matched the 2026 PDF.
+- `GET /llms.txt` serves a plain-text brief for AI tools: usage rules, conventions, and endpoints. The README has a longer prompt to paste into a coding agent.
 
 ### Changed
 
 - The six Syawal message on `POST /days/{date}` says "this date" instead of "today" and adds the eligible days left.
 - The `range_needs_end` error reads "a range needs end or days", since `POST /patterns` takes no `period`.
+
+### Security
+
+- `github.com/andybalholm/brotli` is now v1.2.7, which fixes [GO-2026-6888](https://pkg.go.dev/vuln/GO-2026-6888).
 
 ## [1.1.0] - 2026-10-27
 
