@@ -633,6 +633,26 @@
                     }
                 }
             }
+        },
+        "/llms.txt": {
+            "get": {
+                "description": "Returns a plain-text llms.txt with the usage rules, conventions, and endpoints an AI tool needs to integrate this API.",
+                "produces": [
+                    "text/plain"
+                ],
+                "tags": [
+                    "Documentation"
+                ],
+                "summary": "Get the brief for AI tools",
+                "responses": {
+                    "200": {
+                        "description": "llms.txt content",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {

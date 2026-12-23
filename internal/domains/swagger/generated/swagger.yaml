@@ -863,6 +863,20 @@ paths:
       summary: Check service health
       tags:
       - Health
+  /llms.txt:
+    get:
+      description: Returns a plain-text llms.txt with the usage rules, conventions,
+        and endpoints an AI tool needs to integrate this API.
+      produces:
+      - text/plain
+      responses:
+        "200":
+          description: llms.txt content
+          schema:
+            type: string
+      summary: Get the brief for AI tools
+      tags:
+      - Documentation
 schemes:
 - http
 - https

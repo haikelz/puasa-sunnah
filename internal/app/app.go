@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	_ "embed"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -28,7 +29,12 @@ const (
 
 	// Health checks and errors must never come from a cache.
 	cacheNoStore = "no-store"
+
+	cacheOneHour = "public, max-age=3600"
 )
+
+//go:embed llms.txt
+var llmsText string
 
 type HealthResponse struct {
 	Status  string `json:"status" example:"ok"`
@@ -52,6 +58,7 @@ func New(cfg config.Config) (*fiber.App, error) {
 	)
 
 	server.Get("/health", health(cfg.AppName))
+	server.Get("/llms.txt", llms)
 	swaggerHTTP.Register(server)
 
 	kemenagCalendar, err := fastingRepository.NewKemenagCalendarRepository()
@@ -90,6 +97,20 @@ func health(serviceName string) fiber.Handler {
 			Service: serviceName,
 		})
 	}
+}
+
+// llms godoc
+// @Summary Get the brief for AI tools
+// @Description Returns a plain-text llms.txt with the usage rules, conventions, and endpoints an AI tool needs to integrate this API.
+// @Tags Documentation
+// @Produce plain
+// @Success 200 {string} string "llms.txt content"
+// @Router /llms.txt [get]
+func llms(c *fiber.Ctx) error {
+	c.Set(fiber.HeaderContentType, fiber.MIMETextPlainCharsetUTF8)
+	c.Set(fiber.HeaderCacheControl, cacheOneHour)
+
+	return c.SendString(llmsText)
 }
 
 // accessLog renders handler errors itself so the logged status is the one sent.

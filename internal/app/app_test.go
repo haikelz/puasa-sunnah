@@ -617,7 +617,15 @@ func TestAPI(t *testing.T) {
 		if err := json.NewDecoder(response.Body).Decode(&specification); err != nil {
 			t.Fatal(err)
 		}
-		for _, path := range []string{"/health", "/api/{language}/fasting/rules", "/api/{language}/fasting/calendars", "/api/{language}/fasting/patterns", "/api/{language}/fasting/schedules", "/api/{language}/fasting/classify"} {
+		for _, path := range []string{
+			"/health",
+			"/llms.txt",
+			"/api/{language}/fasting/rules",
+			"/api/{language}/fasting/calendars",
+			"/api/{language}/fasting/patterns",
+			"/api/{language}/fasting/schedules",
+			"/api/{language}/fasting/classify",
+		} {
 			if _, ok := specification.Paths[path]; !ok {
 				t.Errorf("Swagger specification does not contain %s", path)
 			}
@@ -629,17 +637,26 @@ func TestAPI(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+
 		response, err := server.Test(request)
 		if err != nil {
 			t.Fatal(err)
 		}
 		defer func() { _ = response.Body.Close() }()
+
 		body, err := io.ReadAll(response.Body)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if response.StatusCode != http.StatusOK || !strings.HasPrefix(response.Header.Get("Content-Type"), "text/plain") || !strings.HasPrefix(string(body), "# Puasa Sunnah API") {
-			t.Fatalf("llms.txt invalid: status=%d type=%q", response.StatusCode, response.Header.Get("Content-Type"))
+
+		if response.StatusCode != http.StatusOK {
+			t.Fatalf("status = %d, want %d", response.StatusCode, http.StatusOK)
+		}
+		if contentType := response.Header.Get("Content-Type"); contentType != "text/plain; charset=utf-8" {
+			t.Errorf("Content-Type = %q, want plain UTF-8 text", contentType)
+		}
+		if !strings.HasPrefix(string(body), "# Puasa Sunnah API\n") {
+			t.Errorf("body does not start with the llms.txt title: %.40q", body)
 		}
 	})
 
