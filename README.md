@@ -160,7 +160,13 @@ curl http://localhost:8080/api/en/fasting/days/today
 
 `PORT` sets the port (default `8080`) and `APP_NAME` sets the name `/health` reports. For live reload, install [Air](https://github.com/air-verse/air) and run `air -c .air.toml`.
 
-Docker: `cp .env.example .env && docker compose up --build`.
+With Docker:
+
+```bash
+cp .env.example .env
+docker network create shared-network   # once
+docker compose up --build
+```
 
 Production runs on Vercel (`npx vercel --prod`; `vercel.json` builds `./cmd/api`). Never commit `.vercel/` or credentials.
 
