@@ -65,7 +65,7 @@ A date outside the chosen calendar returns `422`. The API never switches calenda
 
 ## Use it from an AI agent
 
-Copy this prompt into your coding agent (Claude Code, Cursor, Codex, Amp, Copilot, and similar). Replace `<BASE_URL>` with your deployment URL and finish the last line with what you want built. The same text lives in [docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md), and tools that read [llms.txt](https://llmstxt.org) can fetch `/llms.txt` from the API itself.
+Copy this prompt into your coding agent (Claude Code, Cursor, Codex, Amp, Copilot, and similar). Replace `<BASE_URL>` with your deployment URL and finish the last line with what you want built; "add a monthly fasting calendar page" works better than "integrate the API". Tools that read [llms.txt](https://llmstxt.org) can fetch `/llms.txt` from the API itself.
 
 <details>
 <summary>Agent prompt</summary>
@@ -100,7 +100,7 @@ Interactive docs: <BASE_URL>/swagger/index.html
 
 ## Endpoints
 
-Replace `{lang}` with `en` or `id`. `calendar` is optional on every call.
+Replace `{lang}` with `en` or `id`. The `days`, `schedules`, and `patterns` endpoints accept an optional `calendar` query parameter; the others do not use it.
 
 1. `GET /health` returns `{"status":"ok","service":"..."}`.
 2. `GET /api/{lang}/fasting/days/{date}` where `{date}` is `YYYY-MM-DD` or `today`. Answers "should I fast on this day?". Fields in `data`: `date`, `weekday`, `hijri {year,month,day}`, `verdict`, `recommendations [{key,name,evidence}]`, `restrictions [{key,name,evidence}]`, `notes []`, `disclaimer`, `calendar`, `calendar_source`, `patterns []`.
@@ -112,12 +112,10 @@ Replace `{lang}` with `en` or `id`. `calendar` is optional on every call.
    - `format=ics` returns a calendar file instead of JSON. Omit `start` for a rolling feed users can subscribe to; `reminder=HH:MM` adds an alarm the evening before each fast.
    - JSON `data`: `period`, `calendar`, `start_date`, `end_date`, `timezone`, `total`, `dates [{date,weekday,hijri,recommendations,notes}]`, `calendar_source`, `disclaimer`.
 4. `POST /api/{lang}/fasting/days/{date}` is the same as the GET plus personal patterns. Body: `{"fasting_dates":["YYYY-MM-DD"],"observes_dawud":true}`. `fasting_dates` holds at most 366 days the user fasted or plans to fast. The response adds `patterns` with keys `six_shawwal_candidate` (`in_progress` or `complete`), `dawud` (`fast_day` or `rest_day`), and `friday_alone` (`caution`, `paired`, or `coincides`).
-5. `POST /api/{lang}/fasting/patterns?start=...&end=...` (or `days=`) takes the same body and returns patterns across a range. Same query options as above plus `calendar` and `is_pilgrim_at_arafah`.
+5. `POST /api/{lang}/fasting/patterns?start=...&end=...` (or `days=`) takes the same body and returns patterns across a range. It also accepts `calendar` and `is_pilgrim_at_arafah`, but not `period`, `types`, `format`, or `reminder`.
 6. `POST /api/{lang}/fasting/classify` takes `{"date":"YYYY-MM-DD","hijri":{"year":1448,"month":1,"day":10}}`. Use it only when the user supplies their own Hijri date from an authority they follow.
 7. `GET /api/{lang}/fasting/rules` returns every rule with evidence links and caveats. Use it for an "evidence" or "learn more" screen.
-8. `GET /api/{lang}/fasting/calendars` returns each calendar's coverage, source PDFs, and recorded Isbat decisions. Use it to tell the user which dates are supported.
-
-Calendar coverage: `id` covers 2025-12-28 to 2027-12-31; `umm-al-qura` covers 1937-03-14 to 2077-11-16.
+8. `GET /api/{lang}/fasting/calendars` returns each calendar's coverage, source PDFs, and recorded Isbat decisions. Use it to tell the user which dates are supported; never hard-code the coverage, because it grows each year.
 
 ## Examples
 
@@ -135,7 +133,7 @@ Content-Type: application/json
 
 1. Inspect my project first: language, framework, HTTP client, UI toolkit, test setup, and how it handles configuration. Follow its conventions and add no dependency unless you need one.
 2. Put the base URL in configuration (an environment variable or config file), never hard-coded.
-3. Write one small API client module that owns the calls, the `{data}`/`{error}` unwrapping, timeouts (5 seconds or less per call), and the error handling above. Type the responses from `swagger/doc.json`.
+3. Write one small API client module that owns the calls, the `{data}`/`{error}` unwrapping, a 10-second timeout per call (the API answers `503` after 5 seconds), and the error handling above. Type the responses from `swagger/doc.json`.
 4. Build the feature on top of that module, following the rules at the top of this brief.
 5. Handle loading, empty, error, and out-of-coverage states in any UI you build.
 6. Test the client against recorded sample responses, and add tests for: a `prohibited` day, an `obligatory_period` day (Ramadan), a 422 out-of-range error, and a 400 invalid date. Do not add tests that call the live API from CI.
@@ -187,6 +185,7 @@ go build -o bin/api ./cmd/api
 After changing routes or models, regenerate Swagger and commit the result (never edit it by hand):
 
 ```bash
+go install github.com/swaggo/swag/cmd/swag@v1.16.4
 swag init -g main.go -d cmd/api,internal/app,internal/domains/fasting -o internal/domains/swagger/generated
 ```
 
