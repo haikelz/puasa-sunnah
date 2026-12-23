@@ -18,14 +18,18 @@ curl https://<your-deployment>/api/en/fasting/days/2027-03-11
     "hijri": { "year": 1448, "month": 10, "day": 2 },
     "verdict": "recommended",
     "recommendations": [
-      { "key": "monday_thursday", "name": "Thursday fast", "evidence": "Jami` at-Tirmidhi 747" }
+      { "key": "monday_thursday", "name": "Thursday fast", "evidence": "Jami` at-Tirmidhi 747" },
+      { "key": "six_shawwal_candidate", "name": "Eligible day among six days of Shawwal", "evidence": "Sahih Muslim 1164a" }
     ],
     "restrictions": [],
-    "notes": [],
-    "disclaimer": "Planning information only. ..."
+    "notes": ["The API marks eligible Shawwal dates; the caller must track which six days are observed."],
+    "disclaimer": "Planning information only. ...",
+    "calendar": "id"
   }
 }
 ```
+
+The example shortens `disclaimer` and leaves out `calendar_source` (publisher, coverage, and caveat) and `patterns`.
 
 `verdict` is one of `optional`, `recommended`, `obligatory_period` (Ramadan), or `prohibited` (Eid and Tashriq days). Restrictions always come before recommendations.
 
