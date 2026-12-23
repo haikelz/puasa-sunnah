@@ -93,7 +93,7 @@ Interactive docs: https://puasasunnah.ekel.dev/swagger/index.html
 - Every business route starts with `/api/en` or `/api/id`. Use the user's language. Keys, verdicts, and statuses are identical in both; names, notes, and errors are translated. Key your UI logic on `key` and `verdict`, never on translated text.
 - Dates are strict `YYYY-MM-DD` in the `Asia/Jakarta` time zone. Weeks run Monday to Sunday. For "today", call `/days/today`; do not build the date from the device clock, which may be in another time zone.
 - Success: `{ "data": ... }`. Error: `{ "error": { "code": <status>, "message": "..." } }`. Lists are `[]`, never `null`.
-- No API key and no authentication.
+- No API key and no authentication. Browsers can call the API directly from any website, so no proxy is needed.
 - Errors to handle: `400` bad input (for example a date not in `YYYY-MM-DD`), `413` body over 16 KiB, `422` date outside the chosen calendar's coverage (show the message, and offer `calendar=umm-al-qura` only if the user agrees), `503` request took over 5 seconds (retry once with backoff).
 - Each response has an `X-Request-ID` header. Log it with any error you report.
 - Responses for an explicit date are cacheable for a day; "today" and relative ranges for five minutes. Do not poll faster than that.
@@ -150,6 +150,7 @@ WHAT I WANT BUILT: <describe the feature, for example "a daily notification that
 - Dates are `YYYY-MM-DD` in `Asia/Jakarta`. Weeks run Monday to Sunday.
 - Personal history you send is used for that request only. It is never stored or logged.
 - Explicit dates are cached for a day; "today" for five minutes.
+- Websites on any domain can call the API directly from the browser.
 
 ## Run it yourself
 

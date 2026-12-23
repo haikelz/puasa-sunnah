@@ -31,6 +31,9 @@ const (
 	cacheNoStore = "no-store"
 
 	cacheOneHour = "public, max-age=3600"
+
+	// The API has no credentials to protect, so every website may call it.
+	corsAnyOrigin = "*"
 )
 
 //go:embed llms.txt
@@ -53,6 +56,7 @@ func New(cfg config.Config) (*fiber.App, error) {
 	server.Use(
 		requestid.New(),
 		accessLog,
+		allowAnyOrigin,
 		recover.New(recover.Config{EnableStackTrace: true}),
 		withRequestTimeout,
 	)
@@ -141,6 +145,25 @@ func accessLog(c *fiber.Ctx) error {
 	return nil
 }
 
+// allowAnyOrigin sets the CORS headers even without an Origin header. Fiber's
+// cors middleware skips those requests, and the CDN would then serve the copy to browsers.
+func allowAnyOrigin(c *fiber.Ctx) error {
+	c.Set(fiber.HeaderAccessControlAllowOrigin, corsAnyOrigin)
+	c.Set(fiber.HeaderAccessControlExposeHeaders, fiber.HeaderXRequestID)
+
+	isPreflight := c.Method() == fiber.MethodOptions &&
+		c.Get(fiber.HeaderAccessControlRequestMethod) != ""
+	if !isPreflight {
+		return c.Next()
+	}
+
+	c.Set(fiber.HeaderAccessControlAllowMethods, "GET, HEAD, POST")
+	c.Set(fiber.HeaderAccessControlAllowHeaders, fiber.HeaderContentType)
+	c.Set(fiber.HeaderAccessControlMaxAge, "86400")
+
+	return c.SendStatus(fiber.StatusNoContent)
+}
+
 func withRequestTimeout(c *fiber.Ctx) error {
 	ctx, cancel := context.WithTimeout(c.UserContext(), requestTimeout)
 	defer cancel()
@@ -183,6 +206,8 @@ func errorHandler(c *fiber.Ctx, err error) error {
 		)
 	}
 
+	// Requests rejected before routing never reach allowAnyOrigin.
+	c.Set(fiber.HeaderAccessControlAllowOrigin, corsAnyOrigin)
 	c.Set(fiber.HeaderCacheControl, cacheNoStore)
 	return c.Status(status).JSON(fiber.Map{
 		"error": fiber.Map{

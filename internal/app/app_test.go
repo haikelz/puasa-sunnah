@@ -632,6 +632,85 @@ func TestAPI(t *testing.T) {
 		}
 	})
 
+	t.Run("cross-origin responses", func(t *testing.T) {
+		tests := []struct {
+			name       string
+			path       string
+			origin     string
+			wantStatus int
+		}{
+			{
+				name:       "browser request",
+				path:       "/api/en/fasting/days/2027-03-11",
+				origin:     "https://example.com",
+				wantStatus: http.StatusOK,
+			},
+			{
+				name:       "request without Origin that a CDN may cache",
+				path:       "/api/en/fasting/days/2027-03-11",
+				wantStatus: http.StatusOK,
+			},
+			{
+				name:       "error",
+				path:       "/api/en/fasting/days/2035-01-01",
+				origin:     "https://example.com",
+				wantStatus: http.StatusUnprocessableEntity,
+			},
+		}
+
+		for _, tt := range tests {
+			request, err := http.NewRequest(http.MethodGet, tt.path, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tt.origin != "" {
+				request.Header.Set("Origin", tt.origin)
+			}
+
+			response, err := server.Test(request)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_ = response.Body.Close()
+
+			if response.StatusCode != tt.wantStatus {
+				t.Errorf("%s: status = %d, want %d", tt.name, response.StatusCode, tt.wantStatus)
+			}
+			if allowed := response.Header.Get("Access-Control-Allow-Origin"); allowed != "*" {
+				t.Errorf("%s: Access-Control-Allow-Origin = %q, want *", tt.name, allowed)
+			}
+		}
+	})
+
+	t.Run("cross-origin preflight for a JSON POST", func(t *testing.T) {
+		request, err := http.NewRequest(http.MethodOptions, "/api/en/fasting/days/2027-08-06", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		request.Header.Set("Origin", "https://example.com")
+		request.Header.Set("Access-Control-Request-Method", http.MethodPost)
+		request.Header.Set("Access-Control-Request-Headers", "content-type")
+
+		response, err := server.Test(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = response.Body.Close()
+
+		if response.StatusCode != http.StatusNoContent {
+			t.Errorf("status = %d, want %d", response.StatusCode, http.StatusNoContent)
+		}
+		if origin := response.Header.Get("Access-Control-Allow-Origin"); origin != "*" {
+			t.Errorf("Access-Control-Allow-Origin = %q, want *", origin)
+		}
+		if methods := response.Header.Get("Access-Control-Allow-Methods"); !strings.Contains(methods, http.MethodPost) {
+			t.Errorf("Access-Control-Allow-Methods = %q, want POST included", methods)
+		}
+		if headers := response.Header.Get("Access-Control-Allow-Headers"); !strings.EqualFold(headers, "Content-Type") {
+			t.Errorf("Access-Control-Allow-Headers = %q, want Content-Type", headers)
+		}
+	})
+
 	t.Run("llms.txt", func(t *testing.T) {
 		request, err := http.NewRequest(http.MethodGet, "/llms.txt", nil)
 		if err != nil {
@@ -775,6 +854,9 @@ func TestOversizedBodyKeepsServerAlive(t *testing.T) {
 
 	if response.StatusCode != http.StatusRequestEntityTooLarge {
 		t.Errorf("oversized body status = %d, want %d", response.StatusCode, http.StatusRequestEntityTooLarge)
+	}
+	if allowed := response.Header.Get("Access-Control-Allow-Origin"); allowed != "*" {
+		t.Errorf("oversized body Access-Control-Allow-Origin = %q, want *", allowed)
 	}
 
 	response, err = http.Get(baseURL + "/health")
