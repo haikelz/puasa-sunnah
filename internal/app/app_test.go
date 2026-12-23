@@ -624,6 +624,25 @@ func TestAPI(t *testing.T) {
 		}
 	})
 
+	t.Run("llms.txt", func(t *testing.T) {
+		request, err := http.NewRequest(http.MethodGet, "/llms.txt", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		response, err := server.Test(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = response.Body.Close() }()
+		body, err := io.ReadAll(response.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if response.StatusCode != http.StatusOK || !strings.HasPrefix(response.Header.Get("Content-Type"), "text/plain") || !strings.HasPrefix(string(body), "# Puasa Sunnah API") {
+			t.Fatalf("llms.txt invalid: status=%d type=%q", response.StatusCode, response.Header.Get("Content-Type"))
+		}
+	})
+
 	t.Run("swagger UI", func(t *testing.T) {
 		request, err := http.NewRequest(http.MethodGet, "/swagger/index.html", nil)
 		if err != nil {

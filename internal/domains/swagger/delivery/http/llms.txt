@@ -1,0 +1,32 @@
+# Puasa Sunnah API
+
+> HTTP API that says which days are sunnah fasting days (puasa sunnah), with evidence, in English and Indonesian. No API key. Planning information, not a fatwa.
+
+Rules for anything built on this API:
+
+- Show the `disclaimer` from each response wherever you show a verdict or schedule.
+- Render `verdict`, `restrictions`, and `recommendations` as returned. Show restrictions first. Never present a `prohibited` or `obligatory_period` day as a voluntary fast.
+- Never compute or guess Hijri dates. Use the `hijri` field and show which `calendar` produced it.
+- Choose the calendar explicitly: `calendar=id` (default, Kemenag Indonesia, 2025-12-28 to 2027-12-31) or `calendar=umm-al-qura` (Saudi planning calendar). Never switch silently when a request returns 422.
+- Personal history (`fasting_dates`) goes only in a POST body. Never store or log it.
+- Send personal rulings (make-up fasts, illness, travel, pregnancy, vows) to a qualified scholar.
+
+Conventions: every business route starts with `/api/en` or `/api/id`. Dates are `YYYY-MM-DD` in Asia/Jakarta; use `/days/today` for today. Success is `{"data": ...}`; errors are `{"error": {"code": 400, "message": "..."}}`. Key logic on `key` and `verdict`, never on translated text.
+
+## Docs
+
+- [OpenAPI contract](/swagger/doc.json): every endpoint, parameter, and schema
+- [Interactive docs](/swagger/index.html): Swagger UI
+- [Agent integration prompt](https://github.com/haikelz/puasa-sunnah/blob/master/docs/AI_INTEGRATION.md): paste-ready brief for coding agents
+- [Rules and evidence](https://github.com/haikelz/puasa-sunnah/blob/master/docs/RULES.md): the sources behind each rule
+
+## Endpoints
+
+- `GET /api/{lang}/fasting/days/{date}`: one date (or `today`): verdict, recommendations, restrictions, Hijri date
+- `GET /api/{lang}/fasting/schedules?period=week|month|year|range`: recommended days; add `format=ics` for a calendar file
+- `POST /api/{lang}/fasting/days/{date}`: one date plus personal patterns from the history in the body
+- `POST /api/{lang}/fasting/patterns`: personal patterns across a range
+- `POST /api/{lang}/fasting/classify`: classify a date with a Hijri date you supply
+- `GET /api/{lang}/fasting/rules`: every rule with evidence links
+- `GET /api/{lang}/fasting/calendars`: calendar coverage and sources
+- `GET /health`: service status
