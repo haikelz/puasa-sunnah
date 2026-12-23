@@ -7,7 +7,7 @@ An HTTP API that tells you which days are sunnah fasting days (_puasa sunnah_), 
 ## Try it
 
 ```bash
-curl https://<your-deployment>/api/en/fasting/days/2027-03-11
+curl https://puasasunnah.ekel.dev/api/en/fasting/days/2027-03-11
 ```
 
 ```json
@@ -48,7 +48,7 @@ Use `/api/id/...` for Indonesian text. Keys and verdicts are the same in both la
 | Track my own pattern (six Syawal days, Dawud) | `POST /api/en/fasting/days/{date}` with your history |
 | Read the rules and evidence | `GET /api/en/fasting/rules` |
 
-Every endpoint, parameter, and response schema is in the Swagger UI at `/swagger/index.html` (JSON at `/swagger/doc.json`).
+Every endpoint, parameter, and response schema is in the [Swagger UI](https://puasasunnah.ekel.dev/swagger/index.html) ([JSON](https://puasasunnah.ekel.dev/swagger/doc.json)).
 
 ## Which fasts it knows
 
@@ -65,7 +65,7 @@ A date outside the chosen calendar returns `422`. The API never switches calenda
 
 ## Use it from an AI agent
 
-Copy this prompt into your coding agent (Claude Code, Cursor, Codex, Amp, Copilot, and similar). Replace `<BASE_URL>` with your deployment URL and finish the last line with what you want built; "add a monthly fasting calendar page" works better than "integrate the API". Tools that read [llms.txt](https://llmstxt.org) can fetch `/llms.txt` from the API itself.
+Copy this prompt into your coding agent (Claude Code, Cursor, Codex, Amp, Copilot, and similar). Finish the last line with what you want built; "add a monthly fasting calendar page" works better than "integrate the API". If you host the API yourself, replace `https://puasasunnah.ekel.dev` with your own URL. Tools that read [llms.txt](https://llmstxt.org) can fetch [https://puasasunnah.ekel.dev/llms.txt](https://puasasunnah.ekel.dev/llms.txt).
 
 <details>
 <summary>Agent prompt</summary>
@@ -73,9 +73,9 @@ Copy this prompt into your coding agent (Claude Code, Cursor, Codex, Amp, Copilo
 ````text
 You are integrating the Puasa Sunnah API into an existing application. The API tells which days are voluntary (sunnah) Islamic fasting days, with evidence, in English and Indonesian. Read this whole brief, inspect my codebase, then implement.
 
-BASE URL: <BASE_URL>
-OpenAPI contract: <BASE_URL>/swagger/doc.json
-Interactive docs: <BASE_URL>/swagger/index.html
+BASE URL: https://puasasunnah.ekel.dev
+OpenAPI contract: https://puasasunnah.ekel.dev/swagger/doc.json
+Interactive docs: https://puasasunnah.ekel.dev/swagger/index.html
 
 ## Rules you must follow (religious accuracy beats convenience)
 
@@ -120,10 +120,10 @@ Replace `{lang}` with `en` or `id`. The `days`, `schedules`, and `patterns` endp
 ## Examples
 
 ```http
-GET <BASE_URL>/api/en/fasting/days/today
-GET <BASE_URL>/api/id/fasting/schedules?period=month&date=2027-03-01&types=monday_thursday,white_days
-GET <BASE_URL>/api/id/fasting/schedules?period=range&days=90&format=ics&reminder=20:00
-POST <BASE_URL>/api/en/fasting/days/2027-08-06
+GET https://puasasunnah.ekel.dev/api/en/fasting/days/today
+GET https://puasasunnah.ekel.dev/api/id/fasting/schedules?period=month&date=2027-03-01&types=monday_thursday,white_days
+GET https://puasasunnah.ekel.dev/api/id/fasting/schedules?period=range&days=90&format=ics&reminder=20:00
+POST https://puasasunnah.ekel.dev/api/en/fasting/days/2027-08-06
 Content-Type: application/json
 
 { "fasting_dates": ["2027-08-04"], "observes_dawud": true }
