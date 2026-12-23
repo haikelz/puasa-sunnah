@@ -337,6 +337,65 @@ the outcomes the method can return, and an `@Router` that matches the registered
 path. Follow the repository on route names: keep `.Name` where every route has
 one, and do not add names where none exist.
 
+Write each annotation with one space after the tag and one space between its
+fields, such as `// @Summary List orders` and
+`// @Param id path string true "Order ID"`. Do not pad tags or fields into
+aligned columns: the padding breaks on every rename and hides real changes in
+review.
+
+### API documentation with swaggo
+
+Every HTTP service documents its API with swaggo (`github.com/swaggo/swag` v1,
+Swagger 2.0), generated from the godoc blocks above. A new service sets it up
+with its first routes. An existing service without API documentation gets it in
+a separate commit when a task adds or changes routes. A repository that already
+uses another generator, or swag v2, keeps it.
+
+- Pin the CLI in `go.mod` with
+  `go get -tool github.com/swaggo/swag/cmd/swag@latest` and run it as
+  `go tool swag`, so every machine and CI generate with one version. Before Go
+  1.24, pin it in the generate command instead:
+  `go run github.com/swaggo/swag/cmd/swag@v1.16.6`.
+- Put the general API annotations directly above `func main` in the
+  entrypoint: `@title`, `@version`, `@description`, and a `@BasePath` that
+  matches the route group prefix. When routes need a token, declare
+  `@securityDefinitions.apikey BearerAuth` with `@in header` and
+  `@name Authorization`, and reference it with `@Security BearerAuth`. Leave
+  `@host` unset so the UI calls the host that served it.
+- Generate into `docs/` through one command in the Makefile or README:
+
+  ```sh
+  go tool swag init -g cmd/app/main.go -o docs --parseDependency
+  ```
+
+  Do not run `swag fmt`: it pads annotations into the aligned columns the
+  handler rules above forbid.
+
+  `--parseDependency` lets swag resolve types through the `domain` import
+  alias. Do not add `--useStructName`: it silently merges same-named types
+  from different packages, such as `order.Order` and `invoice.Order`, into one
+  schema.
+- Commit the generated `docs/` so builds do not need the CLI, and never
+  hand-edit it. Regenerate whenever routes, DTOs, statuses, security, or
+  envelopes change. CI runs the generate command and then
+  `git diff --exit-code -- docs`.
+- Mount the swaggo handler that matches the framework's major version, and
+  blank-import the generated package (`_ "<module>/docs"`) in the file that
+  mounts it:
+
+  | Framework | Package                                | Route                                           |
+  | --------- | -------------------------------------- | ----------------------------------------------- |
+  | Echo v5   | `github.com/swaggo/echo-swagger/v2`    | `e.GET("/swagger/*", echoSwagger.WrapHandler)`  |
+  | Echo v4   | `github.com/swaggo/echo-swagger`       | `e.GET("/swagger/*", echoSwagger.WrapHandler)`  |
+  | Fiber v3  | `github.com/gofiber/contrib/v3/swaggo` | `app.Get("/swagger/*", swaggo.HandlerDefault)`  |
+  | Fiber v2  | `github.com/gofiber/swagger`           | `app.Get("/swagger/*", swagger.HandlerDefault)` |
+
+- Register the docs route only when a configuration setting enables it, and
+  keep that setting off in production unless public docs are intended.
+- Reference DTOs and envelopes by their Go types, such as
+  `{object} domain.Order`. Add a `swaggertype` tag only where swag cannot infer
+  the wire type, such as `swaggertype:"string"` on a decimal.
+
 ### Usecase workflow
 
 Usecases should read as a top-to-bottom business procedure:
@@ -611,9 +670,11 @@ return r.Conn.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
   not run conflicting global-state tests in parallel.
 - Run `golangci-lint fmt --diff ./...`, `golangci-lint run ./...`, focused
   tests, `go test ./...`, `go vet ./...`, `go build` of the repository
-  entrypoint (usually `./cmd/app`), and `git diff --check`. This is the single
-  Go verification list; the other Go guides point here. Do not rely on stale Makefile targets without verifying
-  they point at the active command.
+  entrypoint (usually `./cmd/app`), and `git diff --check`. When the change
+  touches handlers, DTOs, or routes, also run the swaggo generate command (§3)
+  and review the `docs/` diff. This is the single Go verification list; the
+  other Go guides point here. Do not rely on stale Makefile targets without
+  verifying they point at the active command.
 
 ## 9. Legacy Patterns to Avoid Extending
 

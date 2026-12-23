@@ -177,8 +177,8 @@ short-lived.
 - Every handler carries a `// <Method> godoc` block with `@Summary`, `@Tags`,
   `@Param`, `@Success`, `@Failure` for only the outcomes it can return, and an
   `@Router` that matches the registered path.
-- Regenerate Swagger through the documented command; never hand-edit generated
-  files.
+- Set up and regenerate Swagger with swaggo as `haikel-go.md` §3 describes;
+  never hand-edit generated files.
 - Describe actual envelopes instead of vague `object` placeholders.
 
 ## 12. Health, Logging, and Shared State

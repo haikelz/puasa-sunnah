@@ -182,8 +182,11 @@ RUN bun run build
   secret. Every build arg a Compose file passes **MUST** have a matching `ARG`
   that the build reads; remove args nothing reads.
 - The server **MUST** bind `HOSTNAME=0.0.0.0`, read `PORT`, and run as non-root.
-- When the application needs webpack (for example a PWA plugin), build with
+- When the application needs a webpack-only plugin, build with
   `next build --webpack`; Next.js 16 defaults to Turbopack.
+- A Serwist PWA (`nextjs.md` §17) runs `serwist build` right after
+  `next build` in the build stage, so `public/sw.js` exists before `public` is
+  copied.
 
 ```dockerfile
 FROM ${NODE_IMAGE} AS runtime
