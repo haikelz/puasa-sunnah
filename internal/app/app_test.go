@@ -50,7 +50,7 @@ func TestAPI(t *testing.T) {
 			if response.StatusCode != 200 || !strings.HasPrefix(response.Header.Get("Content-Type"), "text/calendar") || !strings.Contains(response.Header.Get("Content-Disposition"), ".ics") {
 				t.Fatalf("export response: %d %v", response.StatusCode, response.Header)
 			}
-			if strings.Count(unfolded, "BEGIN:VEVENT") != 3 || !strings.Contains(unfolded, "DTSTART;VALUE=DATE:20260827\r\nDTEND;VALUE=DATE:20260828") || !strings.Contains(unfolded, "https://aceh.kemenag.go.id/") || !strings.Contains(unfolded, "Sidang Isbat") {
+			if strings.Count(unfolded, "BEGIN:VEVENT") != 3 || !strings.Contains(unfolded, "DTSTART;VALUE=DATE:20260827\r\nDTEND;VALUE=DATE:20260828") || !strings.Contains(unfolded, "https://simbi.kemenag.go.id/") || !strings.Contains(unfolded, "Sidang Isbat") {
 				t.Fatalf("unexpected calendar: %s", unfolded)
 			}
 			for _, line := range strings.Split(string(body), "\r\n") {

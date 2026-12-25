@@ -22,6 +22,10 @@ its URLs, so breaking changes are listed here and in each release.
 - The six Syawal message on `POST /days/{date}` says "this date" instead of "today" and adds the eligible days left.
 - The `range_needs_end` error reads "a range needs end or days", since `POST /patterns` takes no `period`.
 
+### Fixed
+
+- The source links for the 2026 and 2027 Kemenag calendars and the Ramadan and Syawal 1447 Isbat decisions returned `404`. They now point to Kemenag's Elipski library and press releases.
+
 ### Security
 
 - `github.com/andybalholm/brotli` is now v1.2.7, which fixes [GO-2026-6888](https://pkg.go.dev/vuln/GO-2026-6888).
