@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -441,5 +442,119 @@ func TestScheduleRangeRejectsInvalidInput(t *testing.T) {
 	})
 	if !errors.Is(err, domain.ErrCalendarUnavailable) {
 		t.Errorf("range past Kemenag coverage error = %v, want ErrCalendarUnavailable", err)
+	}
+}
+
+func TestScheduleRollingFeedStopsAtCoverageEnd(t *testing.T) {
+	t.Parallel()
+
+	now := time.Now().In(jakarta)
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, jakarta)
+	day := func(offset int) string { return today.AddDate(0, 0, offset).Format(time.DateOnly) }
+	days := func(n int) *int { return &n }
+	tests := []struct {
+		name        string
+		coverageEnd int
+		request     domain.ScheduleRequest
+		wantEnd     string
+		wantNote    bool
+		wantErr     error
+	}{
+		{
+			name:        "feed ends on the last covered day",
+			coverageEnd: 9,
+			request:     domain.ScheduleRequest{Days: days(10)},
+			wantEnd:     day(9),
+		},
+		{
+			name:        "feed runs one day past coverage",
+			coverageEnd: 9,
+			request:     domain.ScheduleRequest{Days: days(11)},
+			wantEnd:     day(9),
+			wantNote:    true,
+		},
+		{
+			name:        "today is the last covered day",
+			coverageEnd: 0,
+			request:     domain.ScheduleRequest{Days: days(maxRangeDays)},
+			wantEnd:     day(0),
+			wantNote:    true,
+		},
+		{
+			name:        "today is past coverage",
+			coverageEnd: -1,
+			request:     domain.ScheduleRequest{Days: days(10)},
+			wantErr:     domain.ErrCalendarUnavailable,
+		},
+		{
+			name:        "explicit start",
+			coverageEnd: 9,
+			request:     domain.ScheduleRequest{Start: day(0), Days: days(11)},
+			wantErr:     domain.ErrCalendarUnavailable,
+		},
+		{
+			name:        "explicit end",
+			coverageEnd: 9,
+			request:     domain.ScheduleRequest{End: day(10)},
+			wantErr:     domain.ErrCalendarUnavailable,
+		},
+	}
+
+	for _, tt := range tests {
+		calendar := shortCalendar{
+			end: today.AddDate(0, 0, tt.coverageEnd),
+		}
+		service, err := NewFastingUsecase(calendar, calendar)
+		if err != nil {
+			t.Fatalf("NewFastingUsecase() error = %v", err)
+		}
+
+		for _, language := range dayLanguages {
+			tt.request.Period = domain.SchedulePeriodRange
+			tt.request.Language = language
+
+			got, err := service.Schedule(context.Background(), tt.request)
+			if !errors.Is(err, tt.wantErr) {
+				t.Errorf("%s/%s: error = %v, want %v", tt.name, language, err, tt.wantErr)
+			}
+			if tt.wantErr != nil {
+				continue
+			}
+
+			if got.EndDate != tt.wantEnd {
+				t.Errorf("%s/%s: end = %s, want %s", tt.name, language, got.EndDate, tt.wantEnd)
+			}
+			if got.Notes == nil {
+				t.Errorf("%s/%s: notes = nil, want a list", tt.name, language)
+			}
+			hasNote := len(got.Notes) == 1 && strings.Contains(got.Notes[0], tt.wantEnd)
+			if hasNote != tt.wantNote {
+				t.Errorf("%s/%s: notes = %q, want note %t", tt.name, language, got.Notes, tt.wantNote)
+			}
+		}
+	}
+}
+
+// shortCalendar covers every date through end.
+type shortCalendar struct {
+	end time.Time
+}
+
+func (c shortCalendar) HijriDate(_ context.Context, value time.Time) (domain.HijriDate, error) {
+	if value.After(c.end) {
+		return domain.HijriDate{}, domain.ErrDateOutsideCalendar
+	}
+
+	return domain.HijriDate{
+		Year:  1449,
+		Month: 5,
+		Day:   20,
+	}, nil
+}
+
+func (c shortCalendar) Source(time.Time, time.Time) domain.CalendarSource {
+	return domain.CalendarSource{
+		Name:        "Short calendar",
+		CoverageEnd: c.end.Format(time.DateOnly),
 	}
 }

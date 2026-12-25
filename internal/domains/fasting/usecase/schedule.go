@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	domain "puasa-sunnah/internal/domains/fasting"
@@ -36,6 +37,22 @@ func (u *FastingUsecase) Schedule(ctx context.Context, request domain.ScheduleRe
 	}
 
 	calendarSource := calendar.Source(window.start, window.end)
+	notes := make([]string, 0)
+	isRollingFeed := request.Start == "" && request.Days != nil
+	if isRollingFeed {
+		coverageEnd, err := time.ParseInLocation(time.DateOnly, calendarSource.CoverageEnd, jakarta)
+		if err != nil {
+			return domain.Schedule{}, fmt.Errorf("parse coverage end: %w", err)
+		}
+
+		endsInsideFeed := !coverageEnd.Before(window.start) && coverageEnd.Before(window.end)
+		if endsInsideFeed {
+			window.end = coverageEnd
+			calendarSource = calendar.Source(window.start, window.end)
+			notes = append(notes, coverageEndNote(request.Language, calendarSource))
+		}
+	}
+
 	calendarSource.Caveat = calendarCaveat(request.Language, calendarID)
 	result := domain.Schedule{
 		Period:         request.Period,
@@ -47,6 +64,7 @@ func (u *FastingUsecase) Schedule(ctx context.Context, request domain.ScheduleRe
 		Audience:       "general_non_pilgrim",
 		CalendarSource: calendarSource,
 		Dates:          make([]domain.ScheduleDate, 0),
+		Notes:          notes,
 		Disclaimer:     disclaimer(request.Language),
 	}
 	if request.IsPilgrimAtArafah {
@@ -106,6 +124,14 @@ func (u *FastingUsecase) Schedule(ctx context.Context, request domain.ScheduleRe
 
 	result.Total = len(result.Dates)
 	return result, nil
+}
+
+func coverageEndNote(language domain.Language, source domain.CalendarSource) string {
+	return text(
+		language,
+		source.Name+" data ends on "+source.CoverageEnd+", so this schedule stops there. Later dates appear after the next calendar is added.",
+		"Data "+source.Name+" berakhir pada "+source.CoverageEnd+", jadi jadwal ini berhenti di tanggal itu. Tanggal berikutnya muncul setelah kalender selanjutnya ditambahkan.",
+	)
 }
 
 func (u *FastingUsecase) scheduleCalendar(calendarID domain.Calendar) (domain.Calendar, domain.CalendarRepository, error) {

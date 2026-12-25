@@ -33,7 +33,7 @@ A Hijri month starts on different days depending on the authority. In Indonesia,
   - The service refuses to start if the files disagree, leave a gap, or hold a month that isn't 29 or 30 days long.
 - **`umm-al-qura`:** the Saudi civil planning calendar from [R.H. van Gent's data](https://webspace.science.uu.nl/~gent0113/islam/ummalqura.htm), 14 March 1937 to 16 November 2077. It is calculated, not an Indonesian religious determination.
 
-A date outside the chosen calendar returns `422`; for `id`, the message suggests `calendar=umm-al-qura`. The API never switches calendars on its own. Every response carries `calendar_source`: publisher, coverage, status, a caveat, the PDFs behind the range, and the Isbat decisions for the months it covers. Every `id` response keeps the Isbat caveat, because some months may not have a decision yet.
+A date outside the chosen calendar returns `422`; for `id`, the message suggests `calendar=umm-al-qura`. The API never switches calendars on its own. A rolling feed (`period=range` with `days` and no `start`) stops at the last covered day instead and says so in `notes`, so calendar subscriptions keep working while the next year is pending. Once today is past the coverage, the feed returns `422` too. Every response carries `calendar_source`: publisher, coverage, status, a caveat, the PDFs behind the range, and the Isbat decisions for the months it covers. Every `id` response keeps the Isbat caveat, because some months may not have a decision yet.
 
 Kemenag has no public calendar API. A weekly job (`.github/workflows/kemenag-calendar.yaml`) opens an issue when the next year's PDF appears on Elipski or when fewer than 60 days of coverage remain. A person adds the year; the job never edits data.
 

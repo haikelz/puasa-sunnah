@@ -61,7 +61,7 @@ A Hijri month starts on different days depending on the authority, so you choose
 - `id` (default): the Indonesian Kemenag calendar, 28 Dec 2025 to 31 Dec 2027. Sidang Isbat decisions can move Ramadan, Syawal, and Zulhijah.
 - `umm-al-qura`: the Saudi civil planning calendar, 1937 to 2077.
 
-A date outside the chosen calendar returns `422`. The API never switches calendars on its own, and each response says which one it used.
+A date outside the chosen calendar returns `422`. A rolling feed (`period=range` with `days` and no `start`) stops at the last covered day instead and says so in `notes`. The API never switches calendars on its own, and each response says which one it used.
 
 ## Use it from an AI agent
 
@@ -109,8 +109,9 @@ Replace `{lang}` with `en` or `id`. The `days`, `schedules`, and `patterns` endp
    - `period=week|month|year` around `date` (default today), or `period=range` with `start` plus `end` or `days` (at most 366 days).
    - `types=` comma-separated filter: `monday_thursday`, `white_days`, `ashura`, `six_shawwal_candidate`, `first_nine_dhul_hijjah`, `arafah`.
    - `is_pilgrim_at_arafah=true` removes the Arafah fast for a pilgrim.
-   - `format=ics` returns a calendar file instead of JSON. Omit `start` for a rolling feed users can subscribe to; `reminder=HH:MM` adds an alarm the evening before each fast.
-   - JSON `data`: `period`, `calendar`, `start_date`, `end_date`, `timezone`, `total`, `dates [{date,weekday,hijri,recommendations,notes}]`, `calendar_source`, `disclaimer`.
+   - `format=ics` returns a calendar file instead of JSON. Omit `start` and use `days` for a rolling feed users can subscribe to; `reminder=HH:MM` adds an alarm the evening before each fast.
+   - A rolling feed (`days` without `start`, JSON or ICS) that runs past the calendar's coverage stops at the last covered day. `end_date` is then earlier than requested and `notes` says why.
+   - JSON `data`: `period`, `calendar`, `start_date`, `end_date`, `timezone`, `total`, `dates [{date,weekday,hijri,recommendations,notes}]`, `notes []`, `calendar_source`, `disclaimer`.
 4. `POST /api/{lang}/fasting/days/{date}` is the same as the GET plus personal patterns. Body: `{"fasting_dates":["YYYY-MM-DD"],"observes_dawud":true}`. `fasting_dates` holds at most 366 days the user fasted or plans to fast. The response adds `patterns` with keys `six_shawwal_candidate` (`in_progress` or `complete`), `dawud` (`fast_day` or `rest_day`), and `friday_alone` (`caution`, `paired`, or `coincides`).
 5. `POST /api/{lang}/fasting/patterns?start=...&end=...` (or `days=`) takes the same body and returns patterns across a range. It also accepts `calendar` and `is_pilgrim_at_arafah`, but not `period`, `types`, `format`, or `reminder`.
 6. `POST /api/{lang}/fasting/classify` takes `{"date":"YYYY-MM-DD","hijri":{"year":1448,"month":1,"day":10}}`. Use it only when the user supplies their own Hijri date from an authority they follow.

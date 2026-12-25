@@ -51,8 +51,9 @@ func scheduleICS(schedule domain.Schedule, reminder time.Duration) string {
 		sourceLines,
 		schedule.CalendarSource.Status,
 		schedule.CalendarSource.Caveat,
-		schedule.Disclaimer,
 	)
+	sourceLines = append(sourceLines, schedule.Notes...)
+	sourceLines = append(sourceLines, schedule.Disclaimer)
 	sourceDescription := strings.Join(sourceLines, "\n")
 	line("X-WR-CALDESC:" + calendarText(sourceDescription))
 

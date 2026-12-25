@@ -16,9 +16,11 @@ its URLs, so breaking changes are listed here and in each release.
 - `GET /llms.txt` serves a plain-text brief for AI tools: usage rules, conventions, and endpoints. The README has a longer prompt to paste into a coding agent.
 - Websites on any domain can call the API from the browser: every response allows cross-origin requests, and preflight requests return `204`.
 - `GET /` redirects to the Swagger UI instead of returning `404`.
+- Schedules have a `notes` list, which is empty unless a rolling feed stops at the end of the calendar's coverage.
 
 ### Changed
 
+- A rolling feed (`period=range` with `days` and no `start`) that runs past the calendar's coverage returns the covered days and a note instead of `422`. Without this, 366-day `calendar=id` subscriptions would have failed from 1 January 2027. Requests that name a date outside coverage still return `422`.
 - The six Syawal message on `POST /days/{date}` says "this date" instead of "today" and adds the eligible days left.
 - The `range_needs_end` error reads "a range needs end or days", since `POST /patterns` takes no `period`.
 

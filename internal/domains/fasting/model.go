@@ -87,6 +87,8 @@ type ScheduleRequest struct {
 	Calendar          Calendar
 }
 
+// Schedule lists the recommended dates in a range. Notes says when a rolling
+// feed (period=range with days and no start) stops at the end of coverage.
 type Schedule struct {
 	Period         SchedulePeriod `json:"period"`
 	Calendar       Calendar       `json:"calendar"`
@@ -99,6 +101,7 @@ type Schedule struct {
 	CalendarSource CalendarSource `json:"calendar_source"`
 	Total          int            `json:"total"`
 	Dates          []ScheduleDate `json:"dates"`
+	Notes          []string       `json:"notes"`
 	Disclaimer     string         `json:"disclaimer"`
 }
 

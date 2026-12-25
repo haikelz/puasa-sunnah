@@ -97,7 +97,7 @@ func (h *FastingHandler) calendars(c *fiber.Ctx) error {
 
 // schedule godoc
 // @Summary Get a fasting schedule
-// @Description Returns recommended voluntary fasting opportunities for the Gregorian week, month, or year containing the anchor date, or for an explicit range. period=range takes start (default today) with end or days, up to 366 days; omit start for a rolling feed a calendar app can subscribe to. Select the published Indonesian Kemenag calendar or the calculated Saudi Umm al-Qura calendar. Dates use Asia/Jakarta timezone. format=ics returns a text/calendar file with all-day events instead of the JSON envelope.
+// @Description Returns recommended voluntary fasting opportunities for the Gregorian week, month, or year containing the anchor date, or for an explicit range. period=range takes start (default today) with end or days, up to 366 days; omit start and use days for a rolling feed a calendar app can subscribe to. A rolling feed that runs past the calendar's coverage stops at the last covered day and says so in notes. Select the published Indonesian Kemenag calendar or the calculated Saudi Umm al-Qura calendar. Dates use Asia/Jakarta timezone. format=ics returns a text/calendar file with all-day events instead of the JSON envelope.
 // @Tags Fasting
 // @Produce json,text/calendar
 // @Param language path string true "Response language" Enums(en, id)

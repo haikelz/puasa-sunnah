@@ -40,6 +40,24 @@ func TestCalendarTextEncoding(t *testing.T) {
 	}
 }
 
+func TestScheduleICSDescribesNotes(t *testing.T) {
+	t.Parallel()
+
+	encoded := scheduleICS(domain.Schedule{
+		Notes: []string{"Data ends on 2027-12-31."},
+	}, 0)
+
+	var description string
+	for _, line := range strings.Split(strings.ReplaceAll(encoded, "\r\n ", ""), "\r\n") {
+		if strings.HasPrefix(line, "X-WR-CALDESC:") {
+			description = line
+		}
+	}
+	if !strings.Contains(description, "Data ends on 2027-12-31.") {
+		t.Errorf("calendar description = %q, want the schedule note", description)
+	}
+}
+
 func TestScheduleICSReminder(t *testing.T) {
 	t.Parallel()
 
